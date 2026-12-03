@@ -1,11 +1,10 @@
 import type { Metadata } from "next";
-import ComingSoon from "@/components/ComingSoon";
+import DashboardClient from "@/components/dashboard/DashboardClient";
 
-// Metadatos específicos para el dashboard
 export const metadata: Metadata = {
   title: "Dashboard - ContaTools",
   description:
-    "Panel de control de ContaTools. Accede a todas las herramientas contables desde un solo lugar.",
+    "Centro de herramientas de ContaTools. Retoma tus borradores locales y accede rápidamente a todas las utilidades contables.",
   keywords: [
     "dashboard",
     "panel de control",
@@ -13,18 +12,15 @@ export const metadata: Metadata = {
     "gestión financiera",
   ],
   robots: {
-    index: false, // Dashboard no debería ser indexado por buscadores
+    index: false,
     follow: false,
   },
 };
 
 /**
  * Página del Dashboard principal de ContaTools
- * Actualmente muestra un componente "Coming Soon" hasta que se implemente la funcionalidad completa
- *
- * @param params - Parámetros de la URL
- * @param searchParams - Parámetros de búsqueda de la URL
+ * Combina acceso rápido a herramientas y recuperación de borradores/actividad local
  */
 export default async function DashboardPage() {
-  return <ComingSoon variant="dashboard" />;
+  return <DashboardClient />;
 }

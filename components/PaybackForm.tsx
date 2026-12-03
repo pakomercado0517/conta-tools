@@ -7,6 +7,7 @@ import PaybackDiscounts from "./PaybackDiscounts";
 import PdfTableButton from "./PdfTableButton";
 import { LuFactory } from "react-icons/lu";
 import { TbSquareRoundedPercentage, TbReceiptTax } from "react-icons/tb";
+import { recordToolActivity } from "@/lib/localDrafts";
 
 // Tipos para el formulario de payback
 interface PaybackFormData {
@@ -74,13 +75,21 @@ export default function PaybackForm() {
    */
   const addCell = (e: FormEvent, arr: PaybackResult): void => {
     e.preventDefault();
+    let nextCells: PaybackResult[];
     if (editingIndex !== null) {
       const updated = [...cell];
       updated[editingIndex] = arr;
-      setCell(updated);
+      nextCells = updated;
     } else {
-      setCell([...cell, arr]);
+      nextCells = [...cell, arr];
     }
+    setCell(nextCells);
+    recordToolActivity({
+      toolId: "devoluciones",
+      title: "Devoluciones (Payback)",
+      summary: `${nextCells.length} registro${nextCells.length === 1 ? "" : "s"} · Último: ${arr.empresa}`,
+      href: "/paybackInformation",
+    });
     setData({
       name: "",
       percentage: "",

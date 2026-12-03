@@ -3,6 +3,7 @@
 import { useState, ChangeEvent } from "react";
 import { Table, TextInput } from "flowbite-react";
 import useFormatNumber from "@/hooks/useFormatNumber";
+import { recordToolActivity } from "@/lib/localDrafts";
 
 // Tipos para los billetes disponibles
 type BillDenomination = 1000 | 500 | 200 | 100 | 50 | 20;
@@ -32,14 +33,29 @@ export default function CounterMoneyTable() {
     const value = parseInt(e.target.value) || 0;
     const denomination = parseInt(name) as BillDenomination;
 
+    const nextTotal: TotalState = {
+      ...total,
+      [name]: denomination * value,
+    };
+
     setCounter({
       ...counter,
       [name]: value,
     });
-    setTotal({
-      ...total,
-      [name]: denomination * value,
-    });
+    setTotal(nextTotal);
+
+    const sum = Object.values(nextTotal)
+      .filter((v): v is number => v !== undefined)
+      .reduce((a, b) => a + b, 0);
+
+    if (sum > 0) {
+      recordToolActivity({
+        toolId: "contador",
+        title: "Contador de Dinero",
+        summary: `Último conteo: ${formatNumber.format(sum)} MXN`,
+        href: "/counterMoney",
+      });
+    }
   };
 
   const getResults = (): string => {

@@ -16,6 +16,12 @@ import QuotationClauses from "@/components/QuotationClauses";
 import QuotationDataBank from "@/components/QuotationDataBank";
 import QuotationPDFButtons from "@/components/QuotationPDFButtons";
 import QuotationDisclosure from "@/components/QuotationDisclosure";
+import {
+  clearQuotationDraft,
+  hasQuotationDraftData,
+  loadQuotationDraft,
+  saveQuotationDraft,
+} from "@/lib/localDrafts";
 import PDFPreviewer from "@/components/PDFPreviewer";
 import type {
   QuotationFormData,
@@ -53,6 +59,39 @@ function PreviewPanel({ pdfDataUrl }: { pdfDataUrl: string | null }) {
   );
 }
 
+const INITIAL_QUOTATION_DATA: QuotationFormData = {
+  empresa: "",
+  rfc: "",
+  telefono: 0,
+  email: "",
+  fecha: "",
+  destinatario: "",
+  destinatarioEmpresa: "",
+  domicilio: "",
+  bank: false,
+  logoEmpresa: "",
+  lugar: "",
+  despedida:
+    "Esperando que la presente sea de su conformidad, quedamos a sus órdenes para cualquier información adicional.",
+  saludo:
+    "En atención a su solicitud, se presenta la siguiente cotización correspondiente a los servicios y/o materiales descritos a continuación:",
+  descripcionServicio: "",
+  incluirDescripcionServicio: true,
+  etiquetaSubtotal: "Subtotal:",
+  etiquetaTotal: "Total:",
+  textoCantidadLetra: "Importe con letra:",
+  productos: [],
+  clausulas: [],
+  firma: "",
+  cargo: "",
+};
+
+const INITIAL_BANK_DATA: BankData = {
+  "Nombre del Banco": "",
+  "Número de cuenta": 0,
+  "Clabe Interbancaria": 0,
+};
+
 /**
  * Layout principal para el generador de cotizaciones.
  * El orden de las secciones sigue el del documento.
@@ -62,42 +101,43 @@ export default function QuotationLayout() {
     preloadJsPdfUnicodeFonts();
   }, []);
 
-  const [datos, setDatos] = useState<QuotationFormData>({
-    empresa: "",
-    rfc: "",
-    telefono: 0,
-    email: "",
-    fecha: "",
-    destinatario: "",
-    destinatarioEmpresa: "",
-    domicilio: "",
-    bank: false,
-    logoEmpresa: "",
-    lugar: "",
-    despedida:
-      "Esperando que la presente sea de su conformidad, quedamos a sus órdenes para cualquier información adicional.",
-    saludo:
-      "En atención a su solicitud, se presenta la siguiente cotización correspondiente a los servicios y/o materiales descritos a continuación:",
-    descripcionServicio: "",
-    incluirDescripcionServicio: true,
-    etiquetaSubtotal: "Subtotal:",
-    etiquetaTotal: "Total:",
-    textoCantidadLetra: "Importe con letra:",
-    productos: [],
-    clausulas: [],
-    firma: "",
-    cargo: "",
-  });
+  const [datos, setDatos] = useState<QuotationFormData>(INITIAL_QUOTATION_DATA);
 
-  const [dataBank, setDataBank] = useState<BankData>({
-    "Nombre del Banco": "",
-    "Número de cuenta": 0,
-    "Clabe Interbancaria": 0,
-  });
+  const [dataBank, setDataBank] = useState<BankData>(INITIAL_BANK_DATA);
 
   const [firmaImg, setFirmaImg] = useState<string | null>(null);
   const [pdfDataUrl, setPdfDataUrl] = useState<string | null>(null);
+  const [draftReady, setDraftReady] = useState<boolean>(false);
   const previewRequest = useRef(0);
+
+  useEffect(() => {
+    const stored = loadQuotationDraft();
+    if (stored) {
+      setDatos((prev) => ({ ...prev, ...stored.datos }));
+      setDataBank((prev) => ({ ...prev, ...stored.dataBank }));
+      if (stored.firmaImg) {
+        setFirmaImg(stored.firmaImg);
+      }
+    }
+    setDraftReady(true);
+  }, []);
+
+  useEffect(() => {
+    if (!draftReady) return;
+    const timer = setTimeout(() => {
+      if (hasQuotationDraftData(datos, dataBank, firmaImg)) {
+        saveQuotationDraft({
+          datos,
+          dataBank,
+          firmaImg,
+          savedAt: new Date().toISOString(),
+        });
+      } else {
+        clearQuotationDraft();
+      }
+    }, 500);
+    return () => clearTimeout(timer);
+  }, [draftReady, datos, dataBank, firmaImg]);
 
   useEffect(() => {
     if (!hasPreviewSource(datos)) {
@@ -325,11 +365,33 @@ export default function QuotationLayout() {
     reader.readAsDataURL(file);
   };
 
+  const handleResetDraft = (): void => {
+    clearQuotationDraft();
+    setDatos(INITIAL_QUOTATION_DATA);
+    setDataBank(INITIAL_BANK_DATA);
+    setFirmaImg(null);
+    setPdfDataUrl(null);
+  };
+
+  const hasDraftData =
+    draftReady && hasQuotationDraftData(datos, dataBank, firmaImg);
+
   return (
     <section className="mx-auto my-5 w-full max-w-[110rem] px-3 lg:px-5">
-      <h1 className="mb-6 text-center text-4xl font-extrabold tracking-tight text-gray-700 dark:text-white">
-        Generador de Cotizaciones
-      </h1>
+      <div className="mb-6 flex flex-col items-center justify-center gap-3 sm:relative">
+        <h1 className="text-center text-4xl font-extrabold tracking-tight text-gray-700 dark:text-white">
+          Generador de Cotizaciones
+        </h1>
+        {hasDraftData && (
+          <button
+            type="button"
+            onClick={handleResetDraft}
+            className="rounded-lg border border-gray-300 px-3 py-1.5 text-xs font-medium text-gray-600 transition-colors hover:bg-gray-100 dark:border-gray-600 dark:text-gray-300 dark:hover:bg-gray-800 sm:absolute sm:right-0 sm:top-1/2 sm:-translate-y-1/2"
+          >
+            Reiniciar borrador
+          </button>
+        )}
+      </div>
 
       <div className="lg:grid lg:grid-cols-[minmax(0,1fr)_minmax(34rem,42rem)] lg:items-start lg:gap-8">
         <div className="min-w-0 lg:order-2">

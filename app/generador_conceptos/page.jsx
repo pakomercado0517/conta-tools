@@ -1,6 +1,7 @@
 "use client";
 import { useState, useEffect } from "react";
-import {  Button, Card, TextInput } from "flowbite-react";
+import { Button, Card, TextInput } from "flowbite-react";
+import { recordToolActivity } from "@/lib/localDrafts";
 
 export default function GeneradorConceptosSATPage() {
   const [descripcion, setDescripcion] = useState("");
@@ -38,6 +39,12 @@ export default function GeneradorConceptosSATPage() {
       }
 
       setResultado(data.claves);
+      recordToolActivity({
+        toolId: "claves-sat",
+        title: "Buscador de Claves SAT",
+        summary: `"${descripcion.trim()}" (${data.claves.length} resultados)`,
+        href: "/generador_conceptos",
+      });
     } catch (err) {
       console.error("Error:", err);
       setError("Ocurrió un error al generar las claves SAT.");

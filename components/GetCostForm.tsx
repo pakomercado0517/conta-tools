@@ -4,6 +4,7 @@ import { useState, ChangeEvent } from "react";
 import CreatePDF from "./CreatePDF";
 import { Table, FileInput } from "flowbite-react";
 import useFormatNumber from "@/hooks/useFormatNumber";
+import { recordToolActivity } from "@/lib/localDrafts";
 
 // Tipo para el elemento extraído del PDF
 interface CostoItem {
@@ -44,6 +45,12 @@ export default function GetCostForm() {
           0
         );
         setTotalMonto(total);
+        recordToolActivity({
+          toolId: "gastos",
+          title: "Obtención de Gastos",
+          summary: `${file.name} · ${result.data.length} conceptos (${formatNumber.format(total)})`,
+          href: "/getCosts",
+        });
       } catch (error) {
         console.error("Error:", error);
         alert("Error al procesar el PDF. Por favor, intenta de nuevo.");

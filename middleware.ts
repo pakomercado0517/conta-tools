@@ -10,12 +10,11 @@ const routeConfig = {
   // Rutas públicas (no requieren autenticación)
   public: [
     "/",
-    "/counterMoney",
-    "/getCosts",
-    "/sdiCalculator",
-    "/generador_conceptos",
     "/licensing",
     "/dev-tools",
+    "/verify-email",
+    "/auth/verify-email",
+    "/auth/reset-password",
   ] as const,
 
   // Rutas de autenticación (redirigir si ya está autenticado)
@@ -27,6 +26,10 @@ const routeConfig = {
     "/generador_contratos",
     "/quotation",
     "/paybackInformation",
+    "/generador_conceptos",
+    "/sdiCalculator",
+    "/getCosts",
+    "/counterMoney",
     "/profile",
   ] as const,
 } as const;

@@ -4,6 +4,7 @@ import { useState, useEffect } from "react";
 import { TextInput, Button, Label } from "flowbite-react";
 import CurrencyInput from "react-currency-input-field";
 import TablaReferenciaIDS from "@/components/TablaReferenciaIDS";
+import { recordToolActivity } from "@/lib/localDrafts";
 
 export default function Page() {
   const [salario, setSalario] = useState("");
@@ -49,7 +50,14 @@ export default function Page() {
 
     const salarioDiarioIntegrado = salarioDiario * factorIntegracion;
 
-    setSdi(salarioDiarioIntegrado.toFixed(2));
+    const sdiFormatted = salarioDiarioIntegrado.toFixed(2);
+    setSdi(sdiFormatted);
+    recordToolActivity({
+      toolId: "sdi",
+      title: "Calculadora SDI",
+      summary: `SDI calculado: $${sdiFormatted} MXN/día`,
+      href: "/sdiCalculator",
+    });
   };
 
   return (

@@ -1,11 +1,19 @@
 // components/BotonGeneradorConceptos.tsx
 "use client";
 
-import React from "react";
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 import { HiOutlineDocumentSearch } from "react-icons/hi";
+import { useAuth } from "./AuthProvider";
 
 export default function BotonGeneradorConceptos() {
+  const { user, loading } = useAuth();
+  const pathname = usePathname();
+
+  if (loading || !user || pathname === "/generador_conceptos") {
+    return null;
+  }
+
   return (
     <Link
       href="/generador_conceptos"

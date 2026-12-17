@@ -43,7 +43,10 @@ function LoginContent() {
   const { signIn, user } = useAuth();
   const router = useRouter();
   const searchParams = useSearchParams();
-  const redirectTo = searchParams.get("redirectTo") || "/dashboard";
+  const redirectTo = safeInternalPath(
+    searchParams.get("redirectTo") || "/dashboard"
+  );
+  const confirmLinkFailed = searchParams.get("error") === "confirm";
 
   // Si ya está autenticado, redirigir
   useEffect(() => {
@@ -110,9 +113,16 @@ function LoginContent() {
           error: getContextualError(signInError, "login"),
           loading: false,
         }));
-      } else if (data && data.user) {
-        // Login exitoso, la redireccion se maneja via useEffect
+      } else if (data?.user) {
         console.log("Login successful");
+        router.refresh();
+        router.push(redirectTo);
+      } else {
+        setFormState((prev) => ({
+          ...prev,
+          error: "No se pudo iniciar la sesión. Inténtalo de nuevo.",
+          loading: false,
+        }));
       }
     } catch (error) {
       console.error("Login error:", error);
@@ -137,6 +147,20 @@ function LoginContent() {
             </p>
           </header>
 
+          {confirmLinkFailed && !formState.error && (
+            <Alert color="warning" className="text-sm">
+              El enlace de confirmación no es válido o ya expiró. Solicita uno
+              nuevo desde{" "}
+              <Link
+                href="/auth/resend-confirmation"
+                className="font-medium underline"
+              >
+                reenviar correo
+              </Link>
+              .
+            </Alert>
+          )}
+
           {/* Alert de error */}
           {formState.error && (
             <Alert
@@ -154,7 +178,7 @@ function LoginContent() {
                   <div className="text-xs">
                     <FaInfoCircle className="mr-1 inline" />
                     <Link
-                      href="/auth/resend-confirmation"
+                      href={`/auth/resend-confirmation?email=${encodeURIComponent(formData.email)}`}
                       className="text-blue-600 underline hover:text-blue-800"
                     >
                       Reenviar email de confirmación
@@ -258,6 +282,13 @@ function LoginContent() {
 /**
  * Página de login con Suspense para manejar useSearchParams
  */
+function safeInternalPath(value: string): string {
+  if (!value.startsWith("/") || value.startsWith("//")) {
+    return "/dashboard";
+  }
+  return value;
+}
+
 export default function LoginPage() {
   return (
     <Suspense

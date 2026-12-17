@@ -13,6 +13,7 @@ type ErrorContext =
   | "recovery"
   | "reset"
   | "confirm"
+  | "resend"
   | "update";
 
 // Tipo para los patrones de error
@@ -237,6 +238,7 @@ export function getContextualError(
     recovery: "Error al recuperar contraseña: ",
     reset: "Error al restablecer contraseña: ",
     confirm: "Error al confirmar cuenta: ",
+    resend: "Error al reenviar el correo: ",
     update: "Error al actualizar perfil: ",
   };
 

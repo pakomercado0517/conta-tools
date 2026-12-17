@@ -38,7 +38,7 @@ export const metadata: Metadata = {
   openGraph: {
     type: "website",
     locale: "es_ES",
-    url: "https://conta-tools.vercel.app",
+    url: "https://conta-tools.netlify.app",
     title: "ContaTools",
     description: "Herramientas contables del día a día",
     siteName: "ContaTools",

@@ -2,7 +2,7 @@
 
 ContaTools es una plataforma web integral y moderna diseñada para profesionales contables, que automatiza y simplifica tareas contables cotidianas. Con un sistema completo de autenticación y gestión de usuarios, ofrece herramientas especializadas para la generación de documentos, cálculos contables y administración empresarial.
 
-![ContaTools Logo](https://conta-tools.vercel.app/_next/static/media/logo_transparent.8f509eef.svg)
+![ContaTools Logo](https://conta-tools.netlify.app/_next/static/media/logo_transparent.8f509eef.svg)
 
 ## 🔐 Sistema de Autenticación y Usuarios
 
@@ -306,7 +306,7 @@ Este proyecto utiliza una **licencia de uso comercial restringido**.
 - **Redistribución**: Prohibida sin autorización
 - **Modificaciones**: Permitidas para uso personal
 
-Para detalles completos, consulta nuestra [página de licencia](https://conta-tools.vercel.app/licensing).
+Para detalles completos, consulta nuestra [página de licencia](https://conta-tools.netlify.app/licensing).
 
 ## 👨‍💻 Desarrollo y Contribuciones
 
@@ -333,7 +333,7 @@ Para detalles completos, consulta nuestra [página de licencia](https://conta-to
 
 ## 🔗 Enlaces y Recursos
 
-- **🌐 Aplicación en Producción**: [https://conta-tools.vercel.app](https://conta-tools.vercel.app)
+- **🌐 Aplicación en Producción**: [https://conta-tools.netlify.app](https://conta-tools.netlify.app)
 - **👨‍💻 Portfolio de TresA Design**: [https://tresa-design.vercel.app](https://tresa-design.vercel.app)
 - **📚 Documentación Técnica**: [GitHub Wiki](https://github.com/pakomercado0517/conta-tools/wiki)
 - **🐛 Issues y Sugerencias**: [GitHub Issues](https://github.com/pakomercado0517/conta-tools/issues)

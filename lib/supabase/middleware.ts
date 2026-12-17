@@ -2,10 +2,16 @@ import { createServerClient } from "@supabase/ssr";
 import { NextRequest, NextResponse } from "next/server";
 import type { SupabaseClient } from "@supabase/supabase-js";
 
-// Tipo de retorno de la función createClient
+interface SessionCookie {
+  name: string;
+  value: string;
+  options?: Parameters<NextResponse["cookies"]["set"]>[2];
+}
+
 interface CreateClientResult {
   supabase: SupabaseClient;
-  response: NextResponse;
+  getResponse: () => NextResponse;
+  applySessionCookies: (response: NextResponse) => NextResponse;
 }
 
 /**
@@ -28,6 +34,7 @@ export function createClient(request: NextRequest): CreateClientResult {
   let supabaseResponse = NextResponse.next({
     request,
   });
+  let sessionCookies: SessionCookie[] = [];
 
   const supabase = createServerClient(url, anonKey, {
     cookies: {
@@ -35,20 +42,28 @@ export function createClient(request: NextRequest): CreateClientResult {
         return request.cookies.getAll();
       },
       setAll(cookiesToSet) {
-        cookiesToSet.forEach(({ name, value, options }) => {
-          const cookieOptions = options || {};
-          request.cookies.set({ name, value, ...cookieOptions });
+        sessionCookies = cookiesToSet;
+        cookiesToSet.forEach(({ name, value }) => {
+          request.cookies.set(name, value);
         });
         supabaseResponse = NextResponse.next({
           request,
         });
         cookiesToSet.forEach(({ name, value, options }) => {
-          const cookieOptions = options || {};
-          supabaseResponse.cookies.set(name, value, cookieOptions);
+          supabaseResponse.cookies.set(name, value, options);
         });
       },
     },
   });
 
-  return { supabase, response: supabaseResponse };
+  return {
+    supabase,
+    getResponse: () => supabaseResponse,
+    applySessionCookies(response: NextResponse) {
+      sessionCookies.forEach(({ name, value, options }) => {
+        response.cookies.set(name, value, options);
+      });
+      return response;
+    },
+  };
 }

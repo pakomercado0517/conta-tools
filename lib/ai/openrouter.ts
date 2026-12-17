@@ -49,7 +49,7 @@ function getOpenRouterConfig(): OpenRouterConfig {
         "https://generativelanguage.googleapis.com/v1beta/openai",
       apiKey,
       defaultModel: process.env.GEMINI_MODEL || "gemini-3-flash-preview",
-      siteURL: process.env.OPENROUTER_SITE_URL || "https://conta-tools.vercel.app",
+      siteURL: process.env.OPENROUTER_SITE_URL || "https://conta-tools.netlify.app",
       siteName: process.env.OPENROUTER_SITE_NAME || "ContaTools",
       generationParams: {
         temperature: Number(process.env.GEMINI_TEMPERATURE) || 0.3,
@@ -69,7 +69,7 @@ function getOpenRouterConfig(): OpenRouterConfig {
     baseURL: process.env.OPENROUTER_BASE_URL || "https://openrouter.ai/api/v1",
     apiKey,
     defaultModel: process.env.OPENROUTER_MODEL || "nvidia/nemotron-3-ultra-550b-a55b:free",
-    siteURL: process.env.OPENROUTER_SITE_URL || "https://conta-tools.vercel.app",
+    siteURL: process.env.OPENROUTER_SITE_URL || "https://conta-tools.netlify.app",
     siteName: process.env.OPENROUTER_SITE_NAME || "ContaTools",
     generationParams: {
       temperature: Number(process.env.OPENROUTER_TEMPERATURE) || 0.3,

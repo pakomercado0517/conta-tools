@@ -15,10 +15,16 @@ const routeConfig = {
     "/verify-email",
     "/auth/verify-email",
     "/auth/reset-password",
+    "/auth/callback",
   ] as const,
 
   // Rutas de autenticación (redirigir si ya está autenticado)
-  auth: ["/auth/login", "/auth/register", "/auth/forgot-password"] as const,
+  auth: [
+    "/auth/login",
+    "/auth/register",
+    "/auth/forgot-password",
+    "/auth/resend-confirmation",
+  ] as const,
 
   // Rutas protegidas (requieren autenticación)
   protected: [
@@ -75,8 +81,11 @@ function logUserStatus(user: User | null, pathname: string): void {
  */
 export async function middleware(request: NextRequest): Promise<NextResponse> {
   try {
-    const { supabase, response } = createClient(request);
+    const { supabase, getResponse, applySessionCookies } = createClient(request);
     const { pathname } = request.nextUrl;
+
+    const redirectTo = (url: URL) =>
+      applySessionCookies(NextResponse.redirect(url));
 
     console.log("🔍 Supabase middleware check:", pathname);
 
@@ -95,17 +104,16 @@ export async function middleware(request: NextRequest): Promise<NextResponse> {
     // Si es una ruta pública, permitir acceso
     if (matchesRoute(pathname, routeConfig.public)) {
       console.log("✅ Public route, allowing access");
-      return response;
+      return getResponse();
     }
 
     // Si es una ruta de auth y el usuario está autenticado, redirigir al dashboard
     if (matchesRoute(pathname, routeConfig.auth)) {
       if (user) {
         console.log("↩️ Already authenticated, redirecting to dashboard");
-        return NextResponse.redirect(new URL("/dashboard", request.url));
+        return redirectTo(new URL("/dashboard", request.url));
       }
-      // Usuario no autenticado en ruta de auth, permitir acceso
-      return response;
+      return getResponse();
     }
 
     // Si es una ruta protegida, verificar autenticación estrictamente
@@ -114,44 +122,12 @@ export async function middleware(request: NextRequest): Promise<NextResponse> {
         console.log("❌ Protected route without auth, redirecting to login");
         const loginUrl = new URL("/auth/login", request.url);
         loginUrl.searchParams.set("redirectTo", pathname);
-        return NextResponse.redirect(loginUrl);
-      }
-
-      // Verificación adicional: validar que el usuario tenga sesión activa
-      try {
-        const {
-          data: { session },
-          error: sessionError,
-        } = await supabase.auth.getSession();
-
-        if (sessionError || !session) {
-          console.log("❌ Invalid or expired session, redirecting to login");
-          const loginUrl = new URL("/auth/login", request.url);
-          loginUrl.searchParams.set("redirectTo", pathname);
-          loginUrl.searchParams.set("reason", "session_expired");
-          return NextResponse.redirect(loginUrl);
-        }
-
-        // Verificar que la sesión no haya expirado
-        const now = Math.floor(Date.now() / 1000);
-        if (session.expires_at && session.expires_at < now) {
-          console.log("❌ Session expired, redirecting to login");
-          const loginUrl = new URL("/auth/login", request.url);
-          loginUrl.searchParams.set("redirectTo", pathname);
-          loginUrl.searchParams.set("reason", "session_expired");
-          return NextResponse.redirect(loginUrl);
-        }
-      } catch (sessionCheckError) {
-        console.error("⚠️ Error checking session:", sessionCheckError);
-        const loginUrl = new URL("/auth/login", request.url);
-        loginUrl.searchParams.set("redirectTo", pathname);
-        loginUrl.searchParams.set("reason", "session_check_failed");
-        return NextResponse.redirect(loginUrl);
+        return redirectTo(loginUrl);
       }
     }
 
     console.log("✅ Access granted");
-    return response;
+    return getResponse();
   } catch (error) {
     console.error("❌ Middleware error:", error);
     // En caso de error, permitir el acceso para evitar romper la aplicación

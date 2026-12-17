@@ -37,6 +37,10 @@ interface UpdatePasswordResponse {
   error: AuthError | null;
 }
 
+interface ResendConfirmationResponse {
+  error: AuthError | null;
+}
+
 // Tipos para opciones de registro
 interface SignUpOptions {
   data?: Record<string, unknown>;
@@ -55,6 +59,9 @@ interface AuthContextType {
     options?: SignUpOptions
   ) => Promise<AuthResponse>;
   signOut: () => Promise<SignOutResponse>;
+  resendSignupConfirmation: (
+    email: string
+  ) => Promise<ResendConfirmationResponse>;
   resetPassword: (email: string) => Promise<ResetPasswordResponse>;
   updatePassword: (newPassword: string) => Promise<UpdatePasswordResponse>;
 }
@@ -66,6 +73,10 @@ interface AuthProviderProps {
 
 // Crear el contexto con tipo undefined inicialmente
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
+
+function getAuthCallbackUrl(): string {
+  return `${window.location.origin}/auth/callback`;
+}
 
 /**
  * Proveedor de contexto de autenticación usando Supabase
@@ -103,13 +114,11 @@ export default function AuthProvider({ children }: AuthProviderProps) {
     // Escuchar cambios de autenticación
     const {
       data: { subscription },
-    } = supabase.auth.onAuthStateChange(
-      async (event, session: Session | null) => {
-        console.log("Auth state changed:", event, session?.user?.email);
-        setUser(session?.user ?? null);
-        setLoading(false);
-      }
-    );
+    } = supabase.auth.onAuthStateChange((event, session: Session | null) => {
+      console.log("Auth state changed:", event, session?.user?.email);
+      setUser(session?.user ?? null);
+      setLoading(false);
+    });
 
     return () => subscription.unsubscribe();
   }, [supabase]);
@@ -146,9 +155,29 @@ export default function AuthProvider({ children }: AuthProviderProps) {
     const { data, error } = await supabase.auth.signUp({
       email,
       password,
-      options,
+      options: {
+        ...options,
+        emailRedirectTo: getAuthCallbackUrl(),
+      },
     });
     return { data, error } as AuthResponse;
+  };
+
+  /**
+   * Reenviar el correo de confirmación de registro
+   * @param email - Email del usuario pendiente de confirmar
+   */
+  const resendSignupConfirmation = async (
+    email: string
+  ): Promise<ResendConfirmationResponse> => {
+    const { error } = await supabase.auth.resend({
+      type: "signup",
+      email,
+      options: {
+        emailRedirectTo: getAuthCallbackUrl(),
+      },
+    });
+    return { error };
   };
 
   /**
@@ -228,6 +257,7 @@ export default function AuthProvider({ children }: AuthProviderProps) {
     signIn,
     signUp,
     signOut,
+    resendSignupConfirmation,
     resetPassword,
     updatePassword,
   };

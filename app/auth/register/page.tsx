@@ -50,6 +50,7 @@ export default function RegisterPage() {
 
   const { signUp, user } = useAuth();
   const router = useRouter();
+  const [registeredEmail, setRegisteredEmail] = useState("");
 
   // Si ya está autenticado, redirigir
   useEffect(() => {
@@ -163,6 +164,7 @@ export default function RegisterPage() {
           loading: false,
         }));
       } else {
+        setRegisteredEmail(formData.email.trim());
         setFormState((prev) => ({
           ...prev,
           success:
@@ -236,6 +238,14 @@ export default function RegisterPage() {
                 <p className="mt-1 text-xs">
                   No olvides revisar tu carpeta de spam si no encuentras el
                   email.
+                </p>
+                <p className="mt-2 text-xs">
+                  <Link
+                    href={`/auth/resend-confirmation?email=${encodeURIComponent(registeredEmail)}`}
+                    className="font-medium text-green-800 underline hover:text-green-950 dark:text-green-200"
+                  >
+                    ¿No llegó? Reenviar correo
+                  </Link>
                 </p>
               </div>
             </Alert>

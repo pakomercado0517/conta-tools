@@ -42,7 +42,7 @@ export default function ConditionalLayout({
       <div>
         <div className="grid min-h-[100dvh] grid-rows-[auto,1fr,auto]">
           <NavbarApp />
-          <div className="animate-fade">{children}</div>
+          <div className="app-canvas animate-fade">{children}</div>
           <FooterComponent />
         </div>
       </div>

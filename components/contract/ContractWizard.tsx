@@ -695,7 +695,7 @@ export default function ContractWizard() {
   // Evitar mismatch: no renderizar wizard/preview hasta restaurar localStorage
   if (!ready) {
     return (
-      <div className="min-h-screen bg-slate-50 dark:bg-gray-900 flex items-center justify-center">
+      <div className="flex min-h-[calc(100vh-140px)] items-center justify-center">
         <div className="flex flex-col items-center gap-3 text-slate-500 dark:text-gray-400">
           <Spinner className="w-8 h-8" />
           <p className="text-sm">Cargando borrador...</p>
@@ -729,7 +729,7 @@ export default function ContractWizard() {
   }
 
   return (
-    <div className="min-h-screen bg-slate-50 dark:bg-gray-900">
+    <div>
       {/* Header con progreso */}
       <header className="bg-white dark:bg-gray-800 border-b border-slate-200 dark:border-gray-700 sticky top-0 z-10">
         <div className="max-w-4xl mx-auto px-4 py-4">

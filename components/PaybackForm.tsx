@@ -1,6 +1,6 @@
 "use client";
-import { useState, FormEvent, ChangeEvent } from "react";
-import { Button, Label, TextInput, Select, Checkbox } from "flowbite-react";
+import { useState, useRef, FormEvent, ChangeEvent } from "react";
+import { Button, Label, TextInput, Select } from "flowbite-react";
 import CurrencyInput from "react-currency-input-field";
 import PaybackTable from "./PaybackTable";
 import PaybackDiscounts from "./PaybackDiscounts";
@@ -8,8 +8,8 @@ import PdfTableButton from "./PdfTableButton";
 import { LuFactory } from "react-icons/lu";
 import { TbSquareRoundedPercentage, TbReceiptTax } from "react-icons/tb";
 import { recordToolActivity } from "@/lib/localDrafts";
+import { useIgnoreWheel } from "@/hooks/useIgnoreWheel";
 
-// Tipos para el formulario de payback
 interface PaybackFormData {
   name: string;
   percentage: string;
@@ -17,7 +17,6 @@ interface PaybackFormData {
   beforeTax: boolean;
 }
 
-// Tipos para el resultado del cálculo
 interface PaybackResult {
   percentage: string;
   beforeTax: boolean;
@@ -25,37 +24,36 @@ interface PaybackResult {
   monto: number;
   comision: number;
   total: number;
-  // Permitir índices de string para compatibilidad con PDFData
   [key: string]: string | number | boolean | undefined;
 }
 
-// Tipos para los descuentos
 interface PaybackDiscount {
   total: number;
   date: string;
   concept: string;
 }
 
-/**
- * Componente de formulario para cálculos de payback
- * Permite calcular montos de devolución con descuentos opcionales
- */
+const fieldLabelClass =
+  "mb-1.5 block text-sm font-medium text-slate-700 dark:text-gray-200";
+const hintClass = "mt-1.5 text-xs text-slate-500 dark:text-gray-400";
+
+function discountIsFilled(item: PaybackDiscount): boolean {
+  return item.total !== 0 || Boolean(item.date) || Boolean(item.concept?.trim());
+}
+
 export default function PaybackForm() {
   const [data, setData] = useState<Partial<PaybackFormData>>({});
-  const [isChecked, setIsChecked] = useState<boolean>(false);
   const [cell, setCell] = useState<PaybackResult[]>([]);
-  const [, setEditingRow] = useState<PaybackResult | null>(null);
   const [editingIndex, setEditingIndex] = useState<number | null>(null);
-  const [discount, setDiscount] = useState<PaybackDiscount[]>([
-    {
-      total: 0,
-      date: "",
-      concept: "",
-    },
-  ]);
-  /**
-   * Maneja los cambios en los inputs del formulario
-   */
+  const [discount, setDiscount] = useState<PaybackDiscount[]>([]);
+  const percentageRef = useRef<HTMLInputElement>(null);
+  const amountRef = useRef<HTMLInputElement>(null);
+  const formRef = useRef<HTMLFormElement>(null);
+  useIgnoreWheel(percentageRef);
+  useIgnoreWheel(amountRef);
+
+  const discountsApply = discount.some(discountIsFilled);
+
   const handleChange = (
     e: ChangeEvent<HTMLInputElement | HTMLSelectElement>
   ): void => {
@@ -66,13 +64,15 @@ export default function PaybackForm() {
     });
   };
 
-  const handleCheck = (event: ChangeEvent<HTMLInputElement>): void => {
-    setIsChecked(event.target.checked);
+  const clearCompanyForm = (): void => {
+    setData({
+      name: "",
+      percentage: "",
+      total: "",
+    });
+    setEditingIndex(null);
   };
 
-  /**
-   * Añade o actualiza una celda en la tabla
-   */
   const addCell = (e: FormEvent, arr: PaybackResult): void => {
     e.preventDefault();
     let nextCells: PaybackResult[];
@@ -90,21 +90,10 @@ export default function PaybackForm() {
       summary: `${nextCells.length} registro${nextCells.length === 1 ? "" : "s"} · Último: ${arr.empresa}`,
       href: "/paybackInformation",
     });
-    setData({
-      name: "",
-      percentage: "",
-      total: "",
-      beforeTax: false,
-    });
-    setEditingRow(null);
-    setEditingIndex(null);
+    clearCompanyForm();
   };
 
-  /**
-   * Maneja la edición de una fila de la tabla
-   */
   const handleEditRow = (row: PaybackResult, index: number): void => {
-    setEditingRow(row);
     setEditingIndex(index);
     setData({
       name: row.empresa || "",
@@ -112,11 +101,9 @@ export default function PaybackForm() {
       total: row.monto?.toString() || "",
       beforeTax: row.beforeTax || false,
     });
+    formRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
   };
 
-  /**
-   * Maneja el input de moneda
-   */
   const handleCurrencyInput = (value: string | undefined): void => {
     setData({
       ...data,
@@ -124,19 +111,13 @@ export default function PaybackForm() {
     });
   };
 
-  /**
-   * Maneja el cambio del selector de impuestos
-   */
   const handleTax = (e: ChangeEvent<HTMLSelectElement>): void => {
     setData({
       ...data,
-      beforeTax: e.target.value === "si" ? true : false,
+      beforeTax: e.target.value === "si",
     });
   };
 
-  /**
-   * Calcula el resultado basado en los datos del formulario
-   */
   const calculateResult = (): PaybackResult | null => {
     if (!data.name || !data.percentage || !data.total) {
       return null;
@@ -150,30 +131,27 @@ export default function PaybackForm() {
       const comision = total * (percentage / 100);
       return {
         percentage: data.percentage || "",
-        beforeTax: data.beforeTax || false,
+        beforeTax: false,
         empresa: data.name || "",
         monto: total,
         comision: comision,
         total: totalMount,
       };
-    } else {
-      const montoAntesIVA = total / 1.16;
-      const getComision = (montoAntesIVA * percentage) / 100;
-      const costTotal = total - getComision;
-      return {
-        beforeTax: data.beforeTax || false,
-        percentage: data.percentage || "",
-        empresa: data.name || "",
-        monto: total,
-        comision: getComision,
-        total: costTotal,
-      };
     }
+
+    const montoAntesIVA = total / 1.16;
+    const getComision = (montoAntesIVA * percentage) / 100;
+    const costTotal = total - getComision;
+    return {
+      beforeTax: true,
+      percentage: data.percentage || "",
+      empresa: data.name || "",
+      monto: total,
+      comision: getComision,
+      total: costTotal,
+    };
   };
 
-  /**
-   * Maneja el clic del botón agregar/actualizar registro
-   */
   const handleAddRecord = (e: FormEvent): void => {
     e.preventDefault();
     const calculatedResult = calculateResult();
@@ -182,142 +160,170 @@ export default function PaybackForm() {
     }
   };
 
+  const taxValue =
+    data.beforeTax === undefined ? "" : data.beforeTax ? "si" : "no";
+
   return (
-    <section>
-      <div className="rounded-xl bg-gray-900/60 p-6 shadow-md">
-        <form className="mt-5">
-          <div className="grid md:grid-cols-2 md:gap-6">
-            <div className="group relative z-0 mb-6 w-full">
-              <TextInput
-                onChange={handleChange}
-                type="text"
-                name="name"
-                id="name"
-                className="text-white focus:ring-cyan-500 dark:bg-gray-800"
-                placeholder=" "
-                required
-                icon={LuFactory}
-                value={data?.name || ""}
-              />
-              <Label
-                htmlFor="name"
-                className="mb-1 text-sm font-medium text-gray-300"
-              >
-                Nombre de la empresa
-              </Label>
-            </div>
-            <div className="group relative z-0 mb-6 w-full">
-              <TextInput
-                onChange={handleChange}
-                type="number"
-                name="percentage"
-                id="percentage"
-                className="text-white focus:ring-cyan-500 dark:bg-gray-800"
-                icon={TbSquareRoundedPercentage}
-                placeholder=" "
-                required
-                value={data?.percentage || ""}
-              />
-              <Label
-                htmlFor="percentage"
-                className="mb-1 text-sm font-medium text-gray-300"
-              >
-                Porcentaje
-              </Label>
-            </div>
-            <div className="group relative z-0 mb-6 w-full">
-              <Select
-                onChange={handleTax}
-                name="beforeTax"
-                id="beforeTax"
-                className="text-white focus:ring-cyan-500 dark:bg-gray-800"
-                required
-                value={
-                  data?.beforeTax !== undefined
-                    ? !data.beforeTax
-                      ? "no"
-                      : "si"
-                    : ""
-                }
-                icon={TbReceiptTax}
-              >
-                <option>Selecciona una opción</option>
-                <option value="si">Si</option>
-                <option value="no">No</option>
-              </Select>
-              <Label
-                htmlFor="beforeTax"
-                className="mb-1 text-sm font-medium text-gray-300"
-              >
-                Antes IVA?
-              </Label>
-            </div>
-            <div className="group relative z-0 mb-6 w-full">
-              <CurrencyInput
-                id="total"
-                name="total"
-                placeholder=" $0.00"
-                decimalsLimit={2}
-                value={data?.total || ""}
-                onValueChange={handleCurrencyInput}
-                className="w-full rounded-lg bg-gray-100 px-3 py-2.5 text-sm text-white focus:ring-cyan-500 dark:border dark:border-gray-600 dark:bg-gray-700"
-                intlConfig={{ locale: "es-MX", currency: "MXN" }}
-              />
-              <Label
-                htmlFor="total"
-                className="mb-1 text-sm font-medium text-gray-300"
-              >
-                Monto
-              </Label>
-            </div>
+    <section className="space-y-6">
+      <form
+        ref={formRef}
+        onSubmit={handleAddRecord}
+        className="rounded-2xl border border-cyan-200/70 bg-white p-6 shadow-sm dark:border-cyan-900/60 dark:bg-gray-800"
+      >
+        <h2 className="text-lg font-semibold text-slate-900 dark:text-white">
+          1. Agrega cada empresa
+        </h2>
+        <p className="mt-1 text-sm text-slate-600 dark:text-gray-300">
+          Escribe el monto y el porcentaje de comisión. Puedes sumar varias
+          empresas. Los descuentos van en el paso 2 y no forman parte de este
+          registro.
+        </p>
+
+        {editingIndex !== null && (
+          <div className="mt-4 flex flex-col gap-3 rounded-xl border border-cyan-200 bg-cyan-50 px-4 py-3 text-sm text-cyan-950 dark:border-cyan-800 dark:bg-cyan-950/40 dark:text-cyan-100 sm:flex-row sm:items-center sm:justify-between">
+            <p>
+              Estás corrigiendo a{" "}
+              <span className="font-semibold">
+                {cell[editingIndex]?.empresa || "esta empresa"}
+              </span>
+              . Al guardar solo cambia esa fila. Los descuentos se quedan igual.
+            </p>
+            <button
+              type="button"
+              onClick={clearCompanyForm}
+              className="shrink-0 rounded-lg border border-cyan-300 px-3 py-1.5 text-xs font-semibold text-cyan-800 hover:bg-white dark:border-cyan-700 dark:text-cyan-100 dark:hover:bg-cyan-900"
+            >
+              Cancelar
+            </button>
           </div>
-          <div>
-            <Checkbox id="discounts" onChange={handleCheck} />
-            <Label className="mb-1 ml-4 text-sm font-medium text-gray-300">
-              Quieres añadir descuentos al total?
+        )}
+
+        <div className="mt-5 grid md:grid-cols-2 md:gap-6">
+          <div className="mb-6 w-full">
+            <Label htmlFor="name" className={fieldLabelClass}>
+              Empresa
             </Label>
+            <TextInput
+              onChange={handleChange}
+              type="text"
+              name="name"
+              id="name"
+              placeholder="Nombre de la empresa"
+              required
+              icon={LuFactory}
+              value={data.name || ""}
+            />
           </div>
-          <div>
-            {isChecked && (
-              <PaybackDiscounts discount={discount} setDiscount={setDiscount} />
-            )}
+          <div className="mb-6 w-full">
+            <Label htmlFor="percentage" className={fieldLabelClass}>
+              Porcentaje de comisión
+            </Label>
+            <TextInput
+              ref={percentageRef}
+              onChange={handleChange}
+              type="number"
+              name="percentage"
+              id="percentage"
+              min={0}
+              placeholder="Ej. 10"
+              required
+              icon={TbSquareRoundedPercentage}
+              value={data.percentage || ""}
+            />
+            <p className={hintClass}>Solo el número, sin el signo %.</p>
           </div>
-          <div className="align-center flex justify-center gap-4">
-            {/* <Button color="dark" onClick={handleSubmit}>
-              Crear PDF
-            </Button> */}
-            <div>
-              <PdfTableButton
-                data={cell}
-                discount={discount}
-                isChecked={isChecked}
-              />
-            </div>
-            <div className="mt-4">
-              <Button
-                className="bg-cyan-600 font-semibold text-white hover:bg-cyan-700"
-                onClick={handleAddRecord}
-                disabled={!data.name || !data.percentage || !data.total}
-              >
-                {editingIndex !== null
-                  ? "Actualizar registro"
-                  : "Agregar registro"}
-              </Button>
-            </div>
+          <div className="mb-6 w-full">
+            <Label htmlFor="beforeTax" className={fieldLabelClass}>
+              ¿La comisión se calcula antes de IVA?
+            </Label>
+            <Select
+              onChange={handleTax}
+              name="beforeTax"
+              id="beforeTax"
+              required
+              value={taxValue}
+              icon={TbReceiptTax}
+            >
+              <option value="">Selecciona una opción</option>
+              <option value="si">Sí, sobre el monto sin IVA</option>
+              <option value="no">No, sobre el monto completo</option>
+            </Select>
+            <p className={hintClass}>
+              Si eliges sí, la comisión usa el monto dividido entre 1.16.
+            </p>
           </div>
-        </form>
-      </div>
-      <article className="mt-10">
-        {cell.length > 0 && (
+          <div className="mb-6 w-full">
+            <Label htmlFor="total" className={fieldLabelClass}>
+              Monto
+            </Label>
+            <CurrencyInput
+              ref={amountRef}
+              id="total"
+              name="total"
+              placeholder="$0.00"
+              decimalsLimit={2}
+              value={data.total || ""}
+              onValueChange={handleCurrencyInput}
+              className="w-full rounded-lg border border-gray-300 bg-gray-50 px-3 py-2.5 text-sm text-slate-900 focus:border-cyan-500 focus:ring-cyan-500 dark:border-gray-600 dark:bg-gray-700 dark:text-white"
+              intlConfig={{ locale: "es-MX", currency: "MXN" }}
+            />
+            <p className={hintClass}>
+              Cantidad sobre la que se aplica el porcentaje.
+            </p>
+          </div>
+        </div>
+
+        <div className="flex justify-end">
+          <Button
+            type="submit"
+            className="bg-cyan-600 font-semibold text-white hover:bg-cyan-700"
+            disabled={!data.name || !data.percentage || !data.total || taxValue === ""}
+          >
+            {editingIndex !== null ? "Guardar cambios" : "Agregar empresa"}
+          </Button>
+        </div>
+      </form>
+
+      <section className="rounded-2xl border border-cyan-200/70 bg-white p-6 shadow-sm dark:border-cyan-900/60 dark:bg-gray-800">
+        <h2 className="text-lg font-semibold text-slate-900 dark:text-white">
+          2. Descuentos al total
+        </h2>
+        <p className="mt-1 text-sm text-slate-600 dark:text-gray-300">
+          Opcional. Se restan de la suma de todas las empresas, aunque ya las
+          hayas agregado. No hace falta editar un registro ni recargar la
+          página: el total de abajo cambia en cuanto escribes el monto.
+        </p>
+        <div className="mt-4">
+          <PaybackDiscounts discount={discount} setDiscount={setDiscount} />
+        </div>
+      </section>
+
+      {cell.length > 0 ? (
+        <div className="space-y-3">
+          <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
+            <p className="text-sm text-slate-600 dark:text-gray-300">
+              3. Revisa el monto a devolver y, si ya está listo, descárgalo.
+            </p>
+            <PdfTableButton
+              data={cell}
+              discount={discount}
+              isChecked={discountsApply}
+            />
+          </div>
           <PaybackTable
             data={cell}
             discount={discount}
-            isChecked={isChecked}
+            isChecked={discountsApply}
             setCell={setCell}
             onEdit={handleEditRow}
           />
-        )}
-      </article>
+        </div>
+      ) : (
+        <p className="rounded-2xl border border-dashed border-slate-300 bg-white/70 px-5 py-6 text-center text-sm text-slate-600 dark:border-gray-600 dark:bg-gray-800/60 dark:text-gray-300">
+          Cuando agregues la primera empresa, aquí verás el monto a devolver.
+          Si también capturas descuentos, se restarán en ese total.
+        </p>
+      )}
     </section>
   );
 }

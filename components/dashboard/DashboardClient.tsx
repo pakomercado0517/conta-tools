@@ -131,7 +131,7 @@ export default function DashboardClient() {
   };
 
   return (
-    <main className="min-h-[calc(100vh-140px)] bg-gradient-to-br from-slate-50 via-white to-cyan-50/60 px-4 py-8 dark:from-gray-900 dark:via-gray-900 dark:to-slate-900 sm:px-6 lg:px-8">
+    <main className="px-4 py-8 sm:px-6 lg:px-8">
       <div className="mx-auto max-w-7xl space-y-8">
         {/* Encabezado de bienvenida */}
         <section className="relative overflow-hidden rounded-2xl border border-cyan-200/70 bg-gradient-to-r from-slate-800 via-slate-900 to-teal-900 p-6 text-white shadow-lg dark:border-cyan-900/60 sm:p-8">

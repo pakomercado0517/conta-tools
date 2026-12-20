@@ -4,6 +4,8 @@ import { useState, useEffect } from "react";
 import { Footer } from "flowbite-react";
 import { IoMdBriefcase } from "react-icons/io";
 import { GrLicense } from "react-icons/gr";
+import { HiOutlineGlobeAlt } from "react-icons/hi";
+import { PARENT_SITE_HOST, PARENT_SITE_URL } from "@/lib/parentSite";
 
 // Props del componente FooterComponent (ninguna por ahora)
 interface FooterComponentProps {}
@@ -31,6 +33,14 @@ export default function FooterComponent({}: FooterComponentProps) {
         year={year}
       />
       <Footer.LinkGroup>
+        <Footer.Link href={PARENT_SITE_URL}>
+          <p className="flex items-center">
+            <span className="mr-2">
+              <HiOutlineGlobeAlt />
+            </span>
+            {PARENT_SITE_HOST}
+          </p>
+        </Footer.Link>
         <Footer.Link href="https://tresa-design.vercel.app">
           <p className="flex items-center">
             <span className="mr-2">

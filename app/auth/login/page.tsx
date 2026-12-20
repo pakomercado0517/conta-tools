@@ -50,10 +50,10 @@ function LoginContent() {
 
   // Si ya está autenticado, redirigir
   useEffect(() => {
-    if (user) {
+    if (user && !formState.loading) {
       router.push(redirectTo);
     }
-  }, [user, router, redirectTo]);
+  }, [user, formState.loading, router, redirectTo]);
 
   /**
    * Manejar cambios en los inputs del formulario
@@ -115,8 +115,7 @@ function LoginContent() {
         }));
       } else if (data?.user) {
         console.log("Login successful");
-        router.refresh();
-        router.push(redirectTo);
+        window.location.assign(redirectTo);
       } else {
         setFormState((prev) => ({
           ...prev,

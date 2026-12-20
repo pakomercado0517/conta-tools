@@ -24,6 +24,7 @@ import {
   TOOL_BY_ID,
   type DashboardToolItem,
 } from "./dashboard/toolsCatalog";
+import { PARENT_SITE_HOST, PARENT_SITE_URL } from "@/lib/parentSite";
 
 const QUICK_TOOL_IDS = ["contratos", "cotizaciones", "claves-sat"] as const;
 
@@ -133,27 +134,37 @@ export default function NavbarApp() {
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <div className="flex h-16 items-center justify-between gap-4">
           {/* Logo y marca */}
-          <Link
-            href={logoHref}
-            className="flex flex-shrink-0 items-center space-x-3 transition-opacity hover:opacity-90"
-          >
-            <Image
-              src={logo}
-              alt="ContaTools Logo"
-              width={40}
-              height={40}
-              priority={true}
-              className="h-10 w-10"
-            />
-            <div className="flex flex-col">
-              <span className="text-xl font-bold tracking-tight">
-                ContaTools
-              </span>
-              <span className="hidden text-xs text-cyan-100 sm:block">
-                Automatiza tu contabilidad
-              </span>
-            </div>
-          </Link>
+          <div className="flex flex-shrink-0 items-center gap-3">
+            <Link
+              href={logoHref}
+              className="flex items-center space-x-3 transition-opacity hover:opacity-90"
+            >
+              <Image
+                src={logo}
+                alt="ContaTools Logo"
+                width={40}
+                height={40}
+                priority={true}
+                className="h-10 w-10"
+              />
+              <div className="flex flex-col">
+                <span className="text-xl font-bold tracking-tight">
+                  ContaTools
+                </span>
+                <span className="hidden text-xs text-cyan-100 sm:block">
+                  Automatiza tu contabilidad
+                </span>
+              </div>
+            </Link>
+            <a
+              href={PARENT_SITE_URL}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="hidden border-l border-cyan-400/50 pl-3 text-xs text-cyan-100 underline-offset-2 transition-colors hover:text-white hover:underline sm:inline"
+            >
+              {PARENT_SITE_HOST}
+            </a>
+          </div>
 
           {/* Navegación Desktop */}
           <div className="hidden items-center space-x-1 lg:flex">
@@ -388,6 +399,15 @@ export default function NavbarApp() {
         {/* Menú Móvil */}
         {isMobileMenuOpen && (
           <div className="border-t border-cyan-500/40 py-4 lg:hidden">
+            <a
+              href={PARENT_SITE_URL}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="mb-3 block px-3 text-xs text-cyan-100 underline-offset-2 hover:text-white hover:underline"
+              onClick={closeMobileMenu}
+            >
+              {PARENT_SITE_HOST}
+            </a>
             {loading ? (
               <span className="block px-3 py-2 text-sm text-cyan-100">
                 Cargando...

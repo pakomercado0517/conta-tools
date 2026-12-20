@@ -3,6 +3,7 @@ import Link from "next/link";
 import Image from "next/image";
 import type { Metadata } from "next";
 import logo from "@/public/logo_transparent.svg";
+import { PARENT_SITE_HOST, PARENT_SITE_URL } from "@/lib/parentSite";
 // Metadatos específicos para la página principal
 export const metadata: Metadata = {
   title: "ContaTools - Herramientas Contables",
@@ -37,6 +38,17 @@ export default async function HomePage() {
       <section className="flex min-h-screen flex-col items-center justify-center px-6 md:flex-row md:px-10 lg:px-16">
         {/* Contenido izquierdo */}
         <div className="max-w-2xl flex-1 md:pr-8 lg:pr-12">
+          <p className="mb-4 text-sm text-teal-200">
+            Parte de{" "}
+            <a
+              href={PARENT_SITE_URL}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="font-medium text-white underline-offset-2 hover:underline"
+            >
+              {PARENT_SITE_HOST}
+            </a>
+          </p>
           <h1 className="mb-8 text-4xl font-bold leading-tight text-white md:text-5xl lg:text-6xl xl:text-7xl">
             ContaTools: Desde cotizaciones hasta el control de efectivo, con
             facilidad.

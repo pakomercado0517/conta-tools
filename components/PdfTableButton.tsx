@@ -180,7 +180,9 @@ export default function PDFButton({
     const netTotal =
       data.reduce((sum, item) => sum + item.total, 0) - discountTotal;
 
-    const companies = [...new Set(data.map((item) => item.empresa).filter(Boolean))];
+    const companies = Array.from(
+      new Set(data.map((item) => item.empresa).filter(Boolean)),
+    );
     const companyLabel =
       companies.length === 0
         ? "Sin empresa"

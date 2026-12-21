@@ -423,7 +423,7 @@ export default function PDFButton({
       onClick={() => {
         void handleDownload();
       }}
-      className="mt-4"
+      className="w-full sm:w-auto"
       disabled={data.length === 0}
     >
       Descargar PDF

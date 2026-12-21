@@ -4,7 +4,6 @@ import { usePathname } from "next/navigation";
 import { ReactNode } from "react";
 import NavbarApp from "@/components/NavbarApp";
 import FooterComponent from "@/components/FooterComponent";
-import BotonGeneradorConceptos from "@/components/BotónGeneradorConceptos";
 
 // Props del componente ConditionalLayout
 interface ConditionalLayoutProps {
@@ -14,8 +13,8 @@ interface ConditionalLayoutProps {
 /**
  * Componente de layout condicional
  * Muestra diferentes layouts según la ruta actual
- * - Página principal ('/'): Solo botón flotante
- * - Otras rutas: Layout completo con navbar, footer y botón flotante
+ * - Página principal ('/'): Solo el contenido de la página
+ * - Otras rutas: Layout completo con navbar y footer
  */
 export default function ConditionalLayout({
   children,
@@ -26,26 +25,17 @@ export default function ConditionalLayout({
   const isHomePage: boolean = pathname === "/";
 
   if (isHomePage) {
-    return (
-      <>
-        {/* Solo el botón flotante en la página principal */}
-        <BotonGeneradorConceptos />
-        <div>{children}</div>
-      </>
-    );
+    return <div>{children}</div>;
   }
 
   // Para todas las demás rutas, mostrar el layout completo
   return (
-    <>
-      <BotonGeneradorConceptos />
-      <div>
-        <div className="grid min-h-[100dvh] grid-rows-[auto,1fr,auto]">
-          <NavbarApp />
-          <div className="app-canvas animate-fade">{children}</div>
-          <FooterComponent />
-        </div>
+    <div>
+      <div className="grid min-h-[100dvh] grid-rows-[auto,1fr,auto]">
+        <NavbarApp />
+        <div className="app-canvas animate-fade">{children}</div>
+        <FooterComponent />
       </div>
-    </>
+    </div>
   );
 }

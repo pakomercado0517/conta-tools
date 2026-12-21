@@ -1,5 +1,5 @@
 "use client";
-import { useState, useRef, FormEvent, ChangeEvent } from "react";
+import { useState, useRef, useEffect, FormEvent, ChangeEvent } from "react";
 import { Button, Label, TextInput, Select } from "flowbite-react";
 import CurrencyInput from "react-currency-input-field";
 import PaybackTable from "./PaybackTable";
@@ -49,8 +49,16 @@ export default function PaybackForm() {
   const percentageRef = useRef<HTMLInputElement>(null);
   const amountRef = useRef<HTMLInputElement>(null);
   const formRef = useRef<HTMLFormElement>(null);
+  const resultsRef = useRef<HTMLDivElement>(null);
+  const shouldScrollToResultsRef = useRef(false);
   useIgnoreWheel(percentageRef);
   useIgnoreWheel(amountRef);
+
+  useEffect(() => {
+    if (!shouldScrollToResultsRef.current) return;
+    shouldScrollToResultsRef.current = false;
+    resultsRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
+  }, [cell]);
 
   const discountsApply = discount.some(discountIsFilled);
 
@@ -91,6 +99,7 @@ export default function PaybackForm() {
       href: "/paybackInformation",
     });
     clearCompanyForm();
+    shouldScrollToResultsRef.current = true;
   };
 
   const handleEditRow = (row: PaybackResult, index: number): void => {
@@ -164,11 +173,11 @@ export default function PaybackForm() {
     data.beforeTax === undefined ? "" : data.beforeTax ? "si" : "no";
 
   return (
-    <section className="space-y-6">
+    <section className="min-w-0 space-y-6">
       <form
         ref={formRef}
         onSubmit={handleAddRecord}
-        className="rounded-2xl border border-cyan-200/70 bg-white p-6 shadow-sm dark:border-cyan-900/60 dark:bg-gray-800"
+        className="rounded-2xl border border-cyan-200/70 bg-white p-4 shadow-sm dark:border-cyan-900/60 dark:bg-gray-800 sm:p-6"
       >
         <h2 className="text-lg font-semibold text-slate-900 dark:text-white">
           1. Agrega cada empresa
@@ -273,10 +282,10 @@ export default function PaybackForm() {
           </div>
         </div>
 
-        <div className="flex justify-end">
+        <div className="flex justify-stretch sm:justify-end">
           <Button
             type="submit"
-            className="bg-cyan-600 font-semibold text-white hover:bg-cyan-700"
+            className="w-full bg-cyan-600 font-semibold text-white hover:bg-cyan-700 sm:w-auto"
             disabled={!data.name || !data.percentage || !data.total || taxValue === ""}
           >
             {editingIndex !== null ? "Guardar cambios" : "Agregar empresa"}
@@ -284,7 +293,7 @@ export default function PaybackForm() {
         </div>
       </form>
 
-      <section className="rounded-2xl border border-cyan-200/70 bg-white p-6 shadow-sm dark:border-cyan-900/60 dark:bg-gray-800">
+      <section className="rounded-2xl border border-cyan-200/70 bg-white p-4 shadow-sm dark:border-cyan-900/60 dark:bg-gray-800 sm:p-6">
         <h2 className="text-lg font-semibold text-slate-900 dark:text-white">
           2. Descuentos al total
         </h2>
@@ -299,8 +308,8 @@ export default function PaybackForm() {
       </section>
 
       {cell.length > 0 ? (
-        <div className="space-y-3">
-          <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
+        <div ref={resultsRef} className="min-w-0 scroll-mt-20 space-y-3">
+          <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
             <p className="text-sm text-slate-600 dark:text-gray-300">
               3. Revisa el monto a devolver y, si ya está listo, descárgalo.
             </p>
@@ -319,7 +328,7 @@ export default function PaybackForm() {
           />
         </div>
       ) : (
-        <p className="rounded-2xl border border-dashed border-slate-300 bg-white/70 px-5 py-6 text-center text-sm text-slate-600 dark:border-gray-600 dark:bg-gray-800/60 dark:text-gray-300">
+        <p className="rounded-2xl border border-dashed border-slate-300 bg-white/70 px-4 py-6 text-center text-sm text-slate-600 dark:border-gray-600 dark:bg-gray-800/60 dark:text-gray-300 sm:px-5">
           Cuando agregues la primera empresa, aquí verás el monto a devolver.
           Si también capturas descuentos, se restarán en ese total.
         </p>

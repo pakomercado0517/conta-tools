@@ -26,7 +26,7 @@ import {
 } from "./dashboard/toolsCatalog";
 import { PARENT_SITE_HOST, PARENT_SITE_URL } from "@/lib/parentSite";
 
-const QUICK_TOOL_IDS = ["contratos", "cotizaciones", "claves-sat"] as const;
+const QUICK_TOOL_IDS = ["contratos", "cotizaciones", "devoluciones"] as const;
 
 const TOOL_GROUPS: {
   title: string;

@@ -35,10 +35,13 @@ import {
   type ToolCategory,
 } from "./toolsCatalog";
 
-function getGreetingByHour(): string {
-  const hour = new Date().getHours();
-  if (hour < 12) return "Buenos días";
-  if (hour < 19) return "Buenas tardes";
+function getGreetingByHour(date = new Date()): string {
+  const hour = date.getHours();
+  // 06:00–11:59
+  if (hour >= 6 && hour < 12) return "Buenos días";
+  // 12:00–18:59
+  if (hour >= 12 && hour < 19) return "Buenas tardes";
+  // 19:00–05:59
   return "Buenas noches";
 }
 
@@ -67,12 +70,19 @@ export default function DashboardClient() {
   const [todayLabel, setTodayLabel] = useState("");
 
   useEffect(() => {
-    setGreeting(getGreetingByHour());
+    const syncGreeting = () => {
+      setGreeting(getGreetingByHour());
+    };
+
+    syncGreeting();
     setTodayLabel(getFormattedTodayEs());
     setContractDraft(getContractDraftSummary());
     setQuotationDraft(getQuotationDraftSummary());
     setRecentActivities(getRecentToolActivities());
     setHydrated(true);
+
+    const greetingIntervalId = window.setInterval(syncGreeting, 60_000);
+    return () => window.clearInterval(greetingIntervalId);
   }, []);
 
   const displayName = useMemo(() => {

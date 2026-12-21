@@ -780,7 +780,7 @@ export default function ContractWizard() {
         </div>
       </header>
 
-      <main className="max-w-4xl mx-auto px-4 py-8">
+      <main className="mx-auto max-w-4xl px-4 pb-28 pt-8 sm:pb-8">
         {storageError && (
           <Alert color="failure" className="mb-6" onDismiss={dismissStorageError}>
             <FaExclamationTriangle className="mr-2" />
@@ -819,15 +819,14 @@ export default function ContractWizard() {
           {currentStep === 4 && <Step4_Clausulas input={input} setInput={setInput} errors={validationErrors} />}
           {currentStep === 5 && <Step5_FirmasGenerar input={input} setInput={setInput} onGenerate={handleGenerate} isGenerating={isGenerating} />}
 
-          {/* Navegación */}
+          {/* Navegación de escritorio */}
           {!showPreview && !isGenerating && (
-            <div className="flex justify-between pt-6 border-t border-gray-200 dark:border-gray-700">
+            <div className="hidden justify-between border-t border-gray-200 pt-6 dark:border-gray-700 sm:flex">
               <Button
                 type="button"
                 color="link"
                 onClick={goPrev}
                 disabled={currentStep === 1}
-                className="hidden sm:block"
               >
                 <FaArrowLeft className="mr-2" /> Anterior
               </Button>
@@ -846,14 +845,19 @@ export default function ContractWizard() {
           )}
         </form>
 
-        {/* Mobile nav */}
+        {/* Navegación fija en móvil */}
         {!showPreview && !isGenerating && (
-          <div className="sm:hidden fixed bottom-0 left-0 right-0 bg-white dark:bg-gray-800 border-t border-gray-200 dark:border-gray-700 p-4 flex justify-between">
-            <Button color="link" onClick={goPrev} disabled={currentStep === 1}>
+          <div className="fixed bottom-0 left-0 right-0 z-40 flex justify-between border-t border-gray-200 bg-white p-4 dark:border-gray-700 dark:bg-gray-800 sm:hidden">
+            <Button
+              type="button"
+              color="link"
+              onClick={goPrev}
+              disabled={currentStep === 1}
+            >
               <FaArrowLeft /> Anterior
             </Button>
             {currentStep < TOTAL_STEPS && (
-              <Button onClick={goNext} disabled={!canGoNext}>
+              <Button type="button" onClick={goNext} disabled={!canGoNext}>
                 Siguiente <FaArrowRight />
               </Button>
             )}

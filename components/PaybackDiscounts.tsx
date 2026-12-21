@@ -151,7 +151,7 @@ export default function PaybackDiscounts({
       <button
         type="button"
         onClick={addDiscount}
-        className="inline-flex items-center rounded-xl bg-teal-600 px-4 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-teal-700"
+        className="inline-flex w-full items-center justify-center rounded-xl bg-teal-600 px-4 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-teal-700 sm:w-auto"
       >
         Añadir descuento al total
       </button>

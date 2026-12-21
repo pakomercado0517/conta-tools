@@ -65,7 +65,7 @@ export const DASHBOARD_TOOLS: DashboardToolItem[] = [
   {
     id: "devoluciones",
     title: "Cálculo de Devolución (Payback)",
-    shortLabel: "Devoluciones",
+    shortLabel: "Cálculo de devolución",
     description:
       "Calcula montos a devolver aplicando porcentajes de comisión, opción antes o después de IVA, descuentos y exportación de tabla a PDF.",
     href: "/paybackInformation",

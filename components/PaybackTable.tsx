@@ -86,9 +86,9 @@ export default function PaybackTable({
     ];
 
   return (
-    <section className="mb-8 animate-fade-up overflow-hidden rounded-2xl border border-cyan-200/70 bg-white shadow-sm dark:border-cyan-900/60 dark:bg-gray-800">
-      <header className="flex flex-col gap-4 border-b border-slate-200 px-5 py-5 dark:border-gray-700 sm:flex-row sm:items-end sm:justify-between">
-        <div>
+    <section className="mb-8 min-w-0 max-w-full overflow-hidden rounded-2xl border border-cyan-200/70 bg-white shadow-sm dark:border-cyan-900/60 dark:bg-gray-800">
+      <header className="flex flex-col gap-4 border-b border-slate-200 px-4 py-4 dark:border-gray-700 sm:flex-row sm:items-end sm:justify-between sm:px-5 sm:py-5">
+        <div className="min-w-0">
           <h2 className="text-lg font-semibold text-slate-900 dark:text-white">
             Registros
           </h2>
@@ -100,13 +100,13 @@ export default function PaybackTable({
               : "."}
           </p>
         </div>
-        <dl className="grid grid-cols-2 gap-2 sm:flex sm:flex-wrap sm:justify-end">
+        <dl className="grid w-full grid-cols-2 gap-2 sm:flex sm:w-auto sm:flex-wrap sm:justify-end">
           {metrics.map((metric) => (
             <div
               key={metric.label}
-              className={`min-w-[8.5rem] rounded-xl px-3 py-2 ${
+              className={`min-w-0 rounded-xl px-3 py-2 sm:min-w-[8.5rem] ${
                 metric.tone === "accent"
-                  ? "bg-teal-600 text-white"
+                  ? "col-span-2 bg-teal-600 text-white sm:col-span-1"
                   : metric.tone === "discount"
                     ? "bg-rose-50 text-rose-800 dark:bg-rose-950/40 dark:text-rose-200"
                     : "bg-slate-50 text-slate-900 dark:bg-gray-900/50 dark:text-gray-100"
@@ -123,13 +123,69 @@ export default function PaybackTable({
               >
                 {metric.label}
               </dt>
-              <dd className="mt-0.5 text-sm font-semibold">{metric.value}</dd>
+              <dd className="mt-0.5 break-words text-sm font-semibold">
+                {metric.value}
+              </dd>
             </div>
           ))}
         </dl>
       </header>
 
-      <div className="overflow-x-auto">
+      <ul className="divide-y divide-slate-100 md:hidden dark:divide-gray-700/80">
+        {data.map((row, index) => (
+          <li key={`${row.empresa}-${index}`} className="space-y-3 px-4 py-4">
+            <div className="flex items-start justify-between gap-3">
+              <p className="min-w-0 break-words font-semibold text-slate-900 dark:text-white">
+                {row.empresa}
+              </p>
+              <p className="shrink-0 text-sm font-semibold text-slate-900 dark:text-white">
+                {formatNumber.format(row.total)}
+              </p>
+            </div>
+            <dl className="grid grid-cols-2 gap-2 text-sm">
+              <div className="rounded-lg bg-slate-50 px-3 py-2 dark:bg-gray-900/50">
+                <dt className="text-[11px] font-medium uppercase tracking-wide text-slate-500 dark:text-gray-400">
+                  Monto
+                </dt>
+                <dd className="mt-0.5 text-slate-700 dark:text-gray-200">
+                  {formatNumber.format(row.monto)}
+                </dd>
+              </div>
+              <div className="rounded-lg bg-slate-50 px-3 py-2 dark:bg-gray-900/50">
+                <dt className="text-[11px] font-medium uppercase tracking-wide text-slate-500 dark:text-gray-400">
+                  Comisión
+                </dt>
+                <dd className="mt-0.5 font-medium text-teal-700 dark:text-teal-300">
+                  -{formatNumber.format(row.comision)}{" "}
+                  <span className="font-normal text-slate-500 dark:text-gray-400">
+                    ({row.percentage}%)
+                  </span>
+                </dd>
+              </div>
+            </dl>
+            <div className="grid grid-cols-2 gap-2">
+              <button
+                type="button"
+                onClick={() => onEdit?.(row, index)}
+                className="inline-flex items-center justify-center gap-1.5 rounded-lg border border-slate-200 px-2.5 py-2 text-xs font-semibold text-slate-700 transition-colors hover:bg-slate-50 dark:border-gray-600 dark:text-gray-200 dark:hover:bg-gray-700"
+              >
+                <RiEdit2Line aria-hidden />
+                Editar
+              </button>
+              <button
+                type="button"
+                onClick={() => deleteCell(index)}
+                className="inline-flex items-center justify-center gap-1.5 rounded-lg px-2.5 py-2 text-xs font-semibold text-rose-700 transition-colors hover:bg-rose-50 dark:text-rose-300 dark:hover:bg-rose-950/40"
+              >
+                <RiDeleteBin6Line aria-hidden />
+                Eliminar
+              </button>
+            </div>
+          </li>
+        ))}
+      </ul>
+
+      <div className="hidden min-w-0 overflow-x-auto md:block">
         <table className="w-full min-w-[40rem] text-sm">
           <thead>
             <tr className="border-b border-slate-200 text-left text-xs font-semibold uppercase tracking-wide text-slate-500 dark:border-gray-700 dark:text-gray-400">
@@ -188,7 +244,7 @@ export default function PaybackTable({
       </div>
 
       {appliedDiscounts.length > 0 && (
-        <div className="border-t border-slate-200 px-5 py-4 dark:border-gray-700">
+        <div className="border-t border-slate-200 px-4 py-4 dark:border-gray-700 sm:px-5">
           <h3 className="text-sm font-semibold text-slate-900 dark:text-white">
             Descuentos
           </h3>
@@ -198,8 +254,8 @@ export default function PaybackTable({
                 key={`${item.date}-${item.concept}-${index}`}
                 className="flex flex-col gap-1 py-2.5 text-sm sm:flex-row sm:items-center sm:justify-between"
               >
-                <div>
-                  <p className="font-medium text-rose-800 dark:text-rose-200">
+                <div className="min-w-0">
+                  <p className="break-words font-medium text-rose-800 dark:text-rose-200">
                     {item.concept?.trim() || "Descuento"}
                   </p>
                   <p className="text-xs text-slate-500 dark:text-gray-400">
@@ -215,7 +271,7 @@ export default function PaybackTable({
         </div>
       )}
 
-      <footer className="flex flex-col gap-1 bg-slate-900 px-5 py-4 text-white sm:flex-row sm:items-center sm:justify-between">
+      <footer className="flex flex-col gap-1 bg-slate-900 px-4 py-4 text-white sm:flex-row sm:items-center sm:justify-between sm:px-5">
         <p className="text-xs font-medium uppercase tracking-wide text-slate-300">
           Total a devolver
         </p>
